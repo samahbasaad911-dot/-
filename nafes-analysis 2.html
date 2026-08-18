@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تحليل نافس</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&family=Cairo:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1B3A4B;
+    --teal:#2C6E7F;
+    --teal-light:#DCEAEC;
+    --gold:#C9A227;
+    --gold-light:#F6ECC9;
+    --paper:#F7F5F0;
+    --paper-f:#E4F1FB;
+    --paper-m:#BFDCF5;
+    --panel:#FFFFFF;
+    --line:#DDD7C8;
+    --good:#3F8F5F;
+    --mid:#C9A227;
+    --bad:#BE4B36;
+    --text:#2A2A28;
+    --muted:#7A756A;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    font-family:'Cairo', sans-serif;
+    color:var(--text);
+    min-height:100vh;
+    transition:background .3s ease;
+  }
+  h1,h2,h3,.disp{font-family:'Tajawal', sans-serif;}
+
+  /* ===== Top App Bar ===== */
+  .appbar{
+    background:var(--ink);
+    color:#fff;
+    padding:16px 28px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:12px;
+    position:sticky;
+    top:0;
+    z-index:50;
+    box-shadow:0 2px 10px rgba(0,0,0,.15);
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  .seal{
+    width:44px;height:44px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, var(--gold-light), var(--gold) 65%, #9c7c17 100%);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Tajawal',sans-serif;font-weight:900;color:var(--ink);
+    font-size:15px;
+    border:2px solid rgba(255,255,255,.5);
+    flex-shrink:0;
+  }
+  .brand-text .disp{font-size:20px;font-weight:800;letter-spacing:.5px;}
+  .brand-text .sub{font-size:12px;opacity:.75;}
+
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;}
+  .tab-btn{
+    background:transparent;
+    border:1px solid rgba(255,255,255,.25);
+    color:#fff;
+    padding:9px 16px;
+    border-radius:999px;
+    font-family:'Cairo',sans-serif;
+    font-size:14px;
+    cursor:pointer;
+    transition:.15s;
+  }
+  .tab-btn:hover{background:rgba(255,255,255,.12);}
+  .tab-btn.active{background:var(--gold);border-color:var(--gold);color:var(--ink);font-weight:700;}
+
+  .wrap{max-width:1050px;margin:0 auto;padding:28px 20px 80px;}
+  .view{display:none;animation:fade .25s ease;}
+  .view.active{display:block;}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+
+  .card{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:24px;
+    margin-bottom:20px;
+    box-shadow:0 1px 3px rgba(0,0,0,.04);
+  }
+  .card h2{
+    margin:0 0 18px;
+    font-size:19px;
+    color:var(--ink);
+    display:flex;align-items:center;gap:10px;
+    padding-bottom:12px;
+    border-bottom:2px solid var(--teal-light);
+  }
+  .card h2 .num{
+    width:26px;height:26px;border-radius:7px;background:var(--teal);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;
+    font-family:'Tajawal',sans-serif;
+  }
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  @media (max-width:640px){.grid2{grid-template-columns:1fr;}}
+
+  label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px;font-weight:600;}
+  input[type=text], input[type=number], select, textarea{
+    width:100%;
+    padding:10px 12px;
+    border:1.5px solid var(--line);
+    border-radius:9px;
+    font-family:'Cairo',sans-serif;
+    font-size:14px;
+    background:#FCFBF8;
+    color:var(--text);
+    transition:.15s;
+  }
+  textarea{resize:vertical;line-height:1.9;}
+  input:focus, select:focus, textarea:focus{outline:none;border-color:var(--teal);background:#fff;}
+  .field{margin-bottom:14px;}
+
+  .seg{display:flex;border:1.5px solid var(--line);border-radius:9px;overflow:hidden;}
+  .seg button{
+    flex:1;padding:10px;border:none;background:#FCFBF8;cursor:pointer;
+    font-family:'Cairo',sans-serif;font-size:14px;color:var(--muted);border-inline-start:1.5px solid var(--line);
+  }
+  .seg button:first-child{border-inline-start:none;}
+  .seg button.on{background:var(--teal);color:#fff;font-weight:700;}
+
+  .btn{
+    background:var(--teal);color:#fff;border:none;border-radius:9px;
+    padding:11px 20px;font-family:'Cairo',sans-serif;font-weight:700;font-size:14px;
+    cursor:pointer;transition:.15s;display:inline-flex;align-items:center;gap:8px;
+  }
+  .btn:hover{background:#245a68;}
+  .btn.gold{background:var(--gold);color:var(--ink);}
+  .btn.gold:hover{background:#b6931f;}
+  .btn.ghost{background:transparent;color:var(--teal);border:1.5px solid var(--teal);}
+  .btn.ghost:hover{background:var(--teal-light);}
+  .btn.danger{background:#fff;color:var(--bad);border:1.5px solid #ecc; }
+  .btn.danger:hover{background:#fdf1ee;}
+  .btn.sm{padding:6px 12px;font-size:12.5px;border-radius:7px;}
+  .btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;}
+
+  .muted{color:var(--muted);font-size:13px;}
+  .banner{
+    background:var(--teal-light);border:1px solid #bcd9dd;color:var(--ink);
+    padding:10px 14px;border-radius:9px;font-size:13.5px;margin-bottom:16px;
+  }
+
+  /* ===== Table entry ===== */
+  .tbl-scroll{overflow-x:auto;border-radius:10px;border:1px solid var(--line);}
+  table.score{border-collapse:collapse;width:100%;min-width:600px;}
+  table.score th, table.score td{
+    padding:8px 6px;text-align:center;border:1px solid var(--line);font-size:13.5px;
+  }
+  table.score thead th{
+    background:var(--ink);color:#fff;font-family:'Tajawal',sans-serif;font-weight:700;font-size:13px;
+    position:sticky;top:0;
+  }
+  table.score td:first-child, table.score th:first-child{
+    text-align:right;position:sticky;right:0;background:#fff;min-width:150px;z-index:2;
+  }
+  table.score thead th:first-child{background:var(--ink);z-index:3;}
+  table.score tbody tr:nth-child(even) td:first-child{background:#FAF9F5;}
+  table.score select{width:56px;padding:5px;text-align:center;font-weight:700;}
+  table.score input.sname{border:none;background:transparent;font-weight:600;padding:4px;}
+  table.score input.sname:focus{background:#fff;border:1px solid var(--teal);}
+  td.total{font-weight:800;color:var(--ink);background:var(--gold-light)!important;}
+  .rmrow{background:none;border:none;color:var(--bad);cursor:pointer;font-size:15px;padding:0 4px;}
+
+  .fillbar{
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    background:var(--gold-light);border:1px solid #ecd98f;border-radius:10px;
+    padding:10px 14px;margin-bottom:14px;
+  }
+  .fillbar-label{font-weight:700;font-size:13.5px;color:var(--ink);}
+  .fillbar select{width:auto;padding:6px 10px;font-size:13px;}
+  .rowfill-wrap{position:relative;display:inline-flex;align-items:center;gap:4px;}
+  .rowfill-btn{
+    background:var(--teal-light);border:1px solid #bcd9dd;color:var(--ink);
+    border-radius:6px;width:24px;height:24px;font-size:13px;cursor:pointer;flex-shrink:0;
+    display:inline-flex;align-items:center;justify-content:center;
+  }
+  .rowfill-btn:hover{background:var(--teal);color:#fff;}
+  select.rowfill-select{
+    width:44px;padding:3px;font-size:12px;border-radius:6px;display:none;
+  }
+  select.rowfill-select.show{display:inline-block;}
+
+  /* score color coding */
+  select.s0{color:var(--bad);}
+  select.s1{color:var(--mid);}
+  select.s2{color:var(--good);}
+  select.sG{color:var(--muted);background:#EFEDE7;font-style:italic;}
+
+  /* ===== Stats ===== */
+  .stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+  @media (max-width:700px){.stat-grid{grid-template-columns:repeat(2,1fr);}}
+  .stat{
+    background:linear-gradient(160deg,#fff, #FBFAF6);
+    border:1px solid var(--line);border-radius:12px;padding:16px;text-align:center;
+  }
+  .stat .v{font-family:'Tajawal',sans-serif;font-weight:900;font-size:26px;color:var(--teal);}
+  .stat .l{font-size:12.5px;color:var(--muted);margin-top:4px;}
+
+  table.simple{width:100%;border-collapse:collapse;}
+  table.simple th, table.simple td{padding:10px 12px;border:1px solid var(--line);font-size:14px;text-align:center;}
+  table.simple thead th{background:var(--ink);color:#fff;font-family:'Tajawal',sans-serif;font-weight:700;}
+  table.simple tbody tr:nth-child(even){background:#FAF9F5;}
+  table.simple input.skillname{width:100%;border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-family:'Cairo',sans-serif;font-size:13.5px;}
+  .rank-badge{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:24px;height:24px;border-radius:50%;font-weight:800;font-size:12px;font-family:'Tajawal',sans-serif;
+    background:var(--teal-light);color:var(--ink);
+  }
+  .tag-high{color:var(--good);font-weight:800;}
+  .tag-low{color:var(--bad);font-weight:800;}
+
+  /* ===== Print report ===== */
+  #reportArea{display:none;}
+  .rpt-page{
+    background:#fff;border:1px solid var(--line);border-radius:10px;padding:38px 42px;margin-bottom:26px;
+    min-height:400px;position:relative;
+  }
+  .rpt-cover{text-align:center;padding-top:60px;}
+  .rpt-cover .seal-lg{
+    width:96px;height:96px;border-radius:50%;margin:0 auto 22px;
+    background:radial-gradient(circle at 35% 30%, var(--gold-light), var(--gold) 65%, #9c7c17 100%);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Tajawal',sans-serif;font-weight:900;color:var(--ink);font-size:30px;
+    border:3px solid var(--teal);
+  }
+  .rpt-cover h1{font-size:34px;color:var(--ink);margin:0 0 6px;}
+  .rpt-cover .line{width:70px;height:3px;background:var(--gold);margin:14px auto;border-radius:3px;}
+  .rpt-cover .subject{font-size:20px;color:var(--teal);font-weight:700;margin-bottom:30px;}
+  .rpt-info{
+    display:inline-grid;grid-template-columns:auto auto;gap:10px 22px;text-align:right;
+    background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:22px 30px;margin-top:20px;
+  }
+  .rpt-info .k{color:var(--muted);font-size:13.5px;}
+  .rpt-info .v{font-weight:700;color:var(--ink);font-size:14.5px;}
+  .rpt-foot{
+    position:absolute;bottom:16px;left:0;right:0;text-align:center;font-size:11px;color:var(--muted);
+    letter-spacing:.3px;
+  }
+  .rpt-h{font-size:18px;color:var(--ink);font-family:'Tajawal',sans-serif;font-weight:800;
+    border-bottom:2px solid var(--gold);padding-bottom:8px;margin:0 0 16px;}
+  .sign-row{display:flex;justify-content:space-between;margin-top:50px;padding:0 10px;flex-wrap:wrap;gap:20px;}
+  .sign-box{text-align:center;min-width:180px;}
+  .sign-line{border-top:1.5px solid var(--ink);margin-top:38px;padding-top:6px;font-size:13px;color:var(--muted);}
+
+  .rpt-signblock{margin-top:56px;display:block;text-align:right;}
+  .rpt-signblock .inner{
+    display:inline-block;text-align:right;background:var(--paper);
+    border:1px solid var(--line);border-radius:12px;padding:18px 24px;min-width:260px;
+  }
+  .rpt-signblock .row{
+    display:flex;justify-content:space-between;gap:18px;
+    font-size:14px;padding:7px 0;border-bottom:1px dashed var(--line);
+  }
+  .rpt-signblock .row:last-child{border-bottom:none;}
+  .rpt-signblock .row .k{color:var(--muted);font-weight:600;}
+  .rpt-signblock .row .v{color:var(--ink);font-weight:800;min-width:110px;text-align:left;}
+
+  @media print{
+    body{background:#fff;}
+    .appbar, .no-print{display:none!important;}
+    .wrap{padding:0;max-width:100%;}
+    .view{display:none!important;}
+    #reportArea{display:block!important;}
+    .rpt-page{border:none;border-radius:0;box-shadow:none;page-break-after:always;padding:20px 8px;}
+    .rpt-page:last-child{page-break-after:auto;}
+  }
+
+  .app-footer{
+    text-align:center;
+    padding:24px 10px 6px;
+    color:var(--muted);
+    font-size:11px;
+    font-weight:800;
+    letter-spacing:.3px;
+  }
+  .app-footer b{color:var(--teal);}
+
+  .voice-field{display:flex;align-items:center;gap:6px;}
+  .voice-field input{flex:1;}
+  .mic-btn{
+    flex-shrink:0;width:30px;height:30px;border-radius:8px;border:1.5px solid var(--line);
+    background:#FCFBF8;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;
+    transition:.15s;
+  }
+  .mic-btn:hover{border-color:var(--teal);background:var(--teal-light);}
+  .mic-btn.listening{background:var(--bad);border-color:var(--bad);color:#fff;animation:pulse 1s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.55;}}
+
+  #previewWrap{display:none;}
+  #previewWrap.show{display:block;margin-top:20px;}
+  #previewWrap .rpt-page{margin-bottom:22px;}
+
+  /* ===== History modal ===== */
+  .modal-overlay{
+    position:fixed;inset:0;background:rgba(27,58,75,.55);
+    z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;
+  }
+  .modal-panel{
+    background:#fff;border-radius:16px;max-width:640px;width:100%;
+    max-height:82vh;overflow-y:auto;padding:22px 22px 10px;
+    box-shadow:0 10px 40px rgba(0,0,0,.25);
+  }
+  .modal-head{
+    display:flex;justify-content:space-between;align-items:center;
+    border-bottom:2px solid var(--teal-light);padding-bottom:12px;margin-bottom:8px;
+  }
+  .modal-close{
+    background:var(--teal-light);border:none;color:var(--ink);width:30px;height:30px;
+    border-radius:8px;font-size:15px;cursor:pointer;
+  }
+  .modal-close:hover{background:var(--teal);color:#fff;}
+  .history-item{
+    display:flex;justify-content:space-between;gap:12px;align-items:flex-start;
+    padding:14px 4px;border-bottom:1px solid var(--line);
+  }
+  .history-item:last-child{border-bottom:none;}
+  .hi-title{font-weight:800;color:var(--ink);font-size:14.5px;font-family:'Tajawal',sans-serif;}
+  .hi-sub{font-size:12px;margin-top:3px;}
+  .hi-stats{font-size:12px;margin-top:5px;color:var(--teal);font-weight:700;}
+  .hi-actions{display:flex;flex-direction:column;gap:6px;flex-shrink:0;}
+</style>
+</head>
+<body>
+
+<div class="appbar">
+  <div class="brand">
+    <div class="seal">نافس</div>
+    <div class="brand-text">
+      <div class="disp">تحليل نافس</div>
+      <div class="sub" id="brandSub">أداة رصد وتحليل درجات الاختبار</div>
+    </div>
+  </div>
+  <div class="tabs no-print">
+    <button class="tab-btn active" data-tab="setup">١. الإعداد</button>
+    <button class="tab-btn" data-tab="table">٢. جدول الدرجات</button>
+    <button class="tab-btn" data-tab="skills">٣. المهارات</button>
+    <button class="tab-btn" data-tab="analysis">٤. التحليل</button>
+    <button class="tab-btn" data-tab="report">٥. التقرير والطباعة</button>
+    <button class="tab-btn" onclick="openHistoryModal()" title="السجلات المحفوظة">🕘 السجلات</button>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- ================= SETUP ================= -->
+  <div class="view active" id="view-setup">
+    <div class="card">
+      <h2><span class="num">١</span> بيانات المعلم/ة والمشروع</h2>
+      <div class="field">
+        <label>صفة المُدخل</label>
+        <div class="seg">
+          <button id="genF" class="on" onclick="setGender('f')">معلمة</button>
+          <button id="genM" onclick="setGender('m')">معلم</button>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label id="lblName">اسم المعلمة</label>
+          <input type="text" id="teacherName" placeholder="اكتبي الاسم هنا">
+        </div>
+        <div class="field">
+          <label>المادة</label>
+          <input type="text" id="subject" placeholder="مثال: لغتي / رياضيات">
+        </div>
+        <div class="field">
+          <label>الصف</label>
+          <input type="text" id="className" placeholder="مثال: الأول الابتدائي (١)">
+        </div>
+        <div class="field">
+          <label>الأسبوع / الفترة</label>
+          <input type="text" id="week" placeholder="مثال: الأسبوع الثالث">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">٢</span> إعداد الاختبار</h2>
+      <div class="field">
+        <label>عدد الأسئلة</label>
+        <div class="seg">
+          <button id="q5" class="on" onclick="setNumQ(5)">٥ أسئلة</button>
+          <button id="q10" onclick="setNumQ(10)">١٠ أسئلة</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>أو عدد مخصص</label>
+        <input type="number" id="customQ" min="1" max="30" placeholder="اكتبي عدد الأسئلة" onchange="setNumQ(this.value)">
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">٣</span> أسماء الطالبات</h2>
+      <p class="muted" style="margin-top:-8px;margin-bottom:16px;">اكتبي أو الصقي كل أسماء الفصل دفعة واحدة — اسم واحد في كل سطر — بدل ما تكتبينهن وحدة وحدة داخل الجدول.</p>
+
+      <div class="field">
+        <label>فتح فصل محفوظ مسبقًا (تُملأ القائمة تلقائيًا)</label>
+        <select id="rosterSelect" onchange="loadRosterToTextarea(this.value)">
+          <option value="">— اختاري فصلاً محفوظًا —</option>
+        </select>
+        <div class="btnrow" style="margin-top:8px;">
+          <button class="btn sm ghost" onclick="refreshRosterList()">🔄 تحديث القائمة</button>
+          <button class="btn sm danger" onclick="deleteSelectedRoster()">🗑️ حذف الفصل المحدد</button>
+        </div>
+      </div>
+
+      <div class="field" style="margin-top:18px;">
+        <label>قائمة أسماء الطالبات (اسم واحد في كل سطر)</label>
+        <textarea id="namesBulk" rows="9" placeholder="سارة أحمد&#10;نورة سالم&#10;ريم خالد&#10;..."></textarea>
+      </div>
+
+      <div class="banner">بعد كتابة أو تعديل الأسماء أعلاه، اضغطي "استخدام القائمة الآن" لتنتقلي لجدول الدرجات مباشرة، أو احفظيها كفصل جديد لاستخدامها لاحقًا.</div>
+
+      <div class="btnrow">
+        <button class="btn gold" onclick="useNamesNow()">✅ استخدام القائمة الآن ⟶ جدول الدرجات</button>
+      </div>
+
+      <div class="grid2" style="margin-top:18px;">
+        <div class="field">
+          <label>اسم الفصل (لحفظه كفصل جديد أو تحديث فصل موجود)</label>
+          <input type="text" id="rosterName" placeholder="مثال: الأول الابتدائي (١)">
+        </div>
+        <div class="field" style="align-self:end;">
+          <button class="btn ghost" style="width:100%;" onclick="saveRosterFromTextarea()">💾 حفظ هذه القائمة كفصل</button>
+        </div>
+      </div>
+      <div class="muted" id="rosterStatus" style="margin-top:8px;font-weight:700;"></div>
+    </div>
+
+    <div class="card">
+      <div class="btnrow">
+        <button class="btn gold" onclick="saveData()">💾 حفظ بيانات الجلسة الحالية</button>
+        <button class="btn ghost" onclick="goTab('table')">الانتقال إلى الجدول ⟵</button>
+      </div>
+      <div class="muted" id="saveStatus" style="margin-top:10px;"></div>
+    </div>
+  </div>
+
+  <!-- ================= TABLE ================= -->
+  <div class="view" id="view-table">
+    <div class="card">
+      <h2><span class="num">📋</span> جدول رصد الدرجات <span class="muted" style="font-weight:400;font-size:13px;">(٠ = لم تُحقَّق، ١ = جزئيًا، ٢ = مُحقَّقة بالكامل، غ = غائبة)</span></h2>
+
+      <div class="fillbar">
+        <span class="fillbar-label">⚡ تعبئة سريعة لكل الجدول:</span>
+        <select id="fillAllScore">
+          <option value="0">٠ لكل الأسئلة</option>
+          <option value="1">١ لكل الأسئلة</option>
+          <option value="2" selected>٢ لكل الأسئلة</option>
+          <option value="G">غ (غائبة) لكل الأسئلة</option>
+        </select>
+        <button class="btn sm gold" onclick="fillAllTable()">تعبئة الكل</button>
+        <span class="muted" style="font-size:12.5px;">ثم عدّلي الدرجات المختلفة يدويًا من الجدول، أو استخدمي أيقونة ⚡ بجانب اسم كل طالبة لتعبئة صفّها فقط.</span>
+      </div>
+
+      <div class="tbl-scroll">
+        <table class="score" id="scoreTable"></table>
+      </div>
+      <div class="btnrow">
+        <button class="btn sm" onclick="addStudentRow()">➕ إضافة طالبة</button>
+        <button class="btn gold" onclick="saveData()">💾 حفظ الجدول</button>
+        <button class="btn ghost" onclick="goTab('skills')">تسمية المهارات ⟵</button>
+      </div>
+      <div class="muted" id="saveStatus2" style="margin-top:10px;"></div>
+    </div>
+  </div>
+
+  <!-- ================= SKILLS ================= -->
+  <div class="view" id="view-skills">
+    <div class="card">
+      <h2><span class="num">🧩</span> تسمية المهارات لكل سؤال</h2>
+      <p class="muted" style="margin-top:-8px;margin-bottom:16px;">اكتبي اسم المهارة التي يقيسها كل سؤال، أو اضغطي 🎤 وتحدّثي بها. هذه الأسماء تُستخدم تلقائيًا عند إنشاء التقرير وترتيب المهارات — بدون الحاجة لكتابتها مرة ثانية.</p>
+      <table class="simple">
+        <thead><tr><th style="width:35%;">السؤال</th><th>اسم المهارة</th></tr></thead>
+        <tbody id="skillsBody"></tbody>
+      </table>
+      <div class="btnrow" style="margin-top:16px;">
+        <button class="btn gold" onclick="saveData()">💾 حفظ أسماء المهارات</button>
+        <button class="btn ghost" onclick="goTab('analysis')">عرض التحليل ⟵</button>
+      </div>
+      <div class="muted" id="skillsStatus" style="margin-top:8px;"></div>
+    </div>
+  </div>
+
+  <!-- ================= ANALYSIS ================= -->
+  <div class="view" id="view-analysis">
+    <div class="card">
+      <h2><span class="num">📊</span> ملخص النتائج</h2>
+      <div class="stat-grid" id="statGrid"></div>
+      <div class="muted" style="margin-top:12px;font-size:12.5px;">* الطالبات المُسجَّل عليهنّ "غ" (غائبة) لا يُحتسَبن ضمن المختبَرات، ودرجاتهنّ الغائبة لا تدخل في حساب المتوسط.</div>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">🎯</span> أعلى وأدنى مهارة</h2>
+      <div class="muted" style="margin-bottom:12px;">تُحدَّد تلقائيًا من متوسط درجات كل سؤال، وتُعرض أسماء المهارات كما كُتبت في تبويب "٣. المهارات".</div>
+      <table class="simple">
+        <thead><tr><th>المستوى</th><th>رقم السؤال ومتوسطه</th><th>اسم المهارة</th></tr></thead>
+        <tbody id="hiLoBody"></tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">🏆</span> ترتيب المهارات من الأعلى إلى الأدنى</h2>
+      <table class="simple">
+        <thead><tr><th>الترتيب</th><th>السؤال</th><th>المتوسط</th><th>النسبة</th><th>اسم المهارة</th></tr></thead>
+        <tbody id="rankBody"></tbody>
+      </table>
+      <div class="btnrow" style="margin-top:16px;">
+        <button class="btn ghost" onclick="goTab('skills')">تعديل أسماء المهارات ⟵</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">📷</span> أسئلة نافس (التدريب)</h2>
+      <p class="muted" style="margin-top:-8px;margin-bottom:16px;">أدرجي صورة الباركود الخاص بأسئلة نافس التدريبية، وستظهر تلقائيًا في آخر صفحة من التقرير المطبوع.</p>
+      <table class="simple">
+        <tbody>
+          <tr>
+            <td style="width:38%;font-weight:700;">أسئلة نافس (التدريب)</td>
+            <td>
+              <div id="barcodePreviewWrap" style="display:none;margin-bottom:10px;">
+                <img id="barcodePreviewImg" src="" style="max-width:150px;max-height:150px;border:1px solid var(--line);border-radius:8px;padding:4px;background:#fff;">
+              </div>
+              <input type="file" id="barcodeFileInput" accept="image/*" style="display:none;" onchange="handleBarcodeUpload(event)">
+              <div class="btnrow">
+                <button class="btn sm ghost" onclick="$('barcodeFileInput').click()">📷 إدراج باركود (من الصور أو التنزيلات)</button>
+                <button class="btn sm danger" id="barcodeRemoveBtn" style="display:none;" onclick="removeBarcodeImage()">🗑️ إزالة الصورة</button>
+              </div>
+              <div class="muted" id="barcodeStatus" style="margin-top:6px;font-size:12.5px;font-weight:700;"></div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="btnrow" style="margin-top:16px;">
+        <button class="btn gold" onclick="saveData()">💾 حفظ</button>
+        <button class="btn ghost" onclick="goTab('report')">تجهيز التقرير للطباعة ⟵</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= REPORT TAB (preview trigger) ================= -->
+  <div class="view" id="view-report">
+    <div class="card">
+      <h2><span class="num">🖨️</span> معاينة التقرير قبل الطباعة</h2>
+      <p class="muted">اضغطي "معاينة التقرير" لعرضه أولًا كما سيظهر عند الطباعة، وتأكدي من البيانات. بعدها اضغطي "طباعة / تصدير PDF" ومن نافذة الطباعة اختاري "حفظ كـ PDF". ترتيب المهارات بالتقرير يُبنى تلقائيًا من الأسماء التي كتبتِها في تبويب "٣. المهارات" دون الحاجة لإعادة كتابتها.</p>
+      <div class="btnrow">
+        <button class="btn ghost" onclick="previewReport()">👁️ معاينة التقرير</button>
+        <button class="btn gold" onclick="printReport()">🖨️ طباعة / تصدير PDF</button>
+        <button class="btn ghost" onclick="saveToHistory()">🕘 حفظ نسخة في السجلات</button>
+      </div>
+      <div class="muted" id="historySaveStatus" style="margin-top:8px;font-weight:700;"></div>
+    </div>
+    <div id="previewWrap"></div>
+  </div>
+
+</div>
+
+<div class="app-footer">تصميم/<b>أ.سماح باسعد</b></div>
+
+<!-- ============ HIDDEN PRINT REPORT (built dynamically) ============ -->
+<div id="reportArea"></div>
+
+<!-- ============ HISTORY MODAL ============ -->
+<div id="historyModal" class="modal-overlay no-print" style="display:none;">
+  <div class="modal-panel">
+    <div class="modal-head">
+      <h2 class="disp" style="margin:0;font-size:18px;color:var(--ink);">🕘 السجلات المحفوظة</h2>
+      <button class="modal-close" onclick="closeHistoryModal()">✕</button>
+    </div>
+    <div id="historyList" class="history-list"></div>
+  </div>
+</div>
+
+<script>
+/* ---------------- STATE ---------------- */
+let state = {
+  gender:'f',
+  teacherName:'',
+  subject:'',
+  className:'',
+  week:'',
+  numQ:5,
+  students:[], // {name, scores:[null,...]}
+  skillNames:{}, // { hi:'', lo:'' } manual overrides for hi/lo table
+  rankSkillNames:{}, // per question index -> skill name
+  barcodeImage:'' // base64 data URL of the "أسئلة نافس (التدريب)" barcode/QR image
+};
+
+const $ = id => document.getElementById(id);
+
+/* ---------------- TABS ---------------- */
+document.querySelectorAll('.tab-btn').forEach(b=>{
+  b.addEventListener('click', ()=> goTab(b.dataset.tab));
+});
+function goTab(name){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active', b.dataset.tab===name));
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  $('view-'+name).classList.add('active');
+  if(name==='table') renderScoreTable();
+  if(name==='skills') renderSkillsTable();
+  if(name==='analysis') renderAnalysis();
+}
+
+/* ---------------- GENDER ---------------- */
+function setGender(g){
+  state.gender = g;
+  $('genF').classList.toggle('on', g==='f');
+  $('genM').classList.toggle('on', g==='m');
+  $('lblName').textContent = g==='f' ? 'اسم المعلمة' : 'اسم المعلم';
+  $('brandSub').textContent = g==='f' ? 'أداة رصد وتحليل درجات الاختبار — للمعلمة' : 'أداة رصد وتحليل درجات الاختبار — للمعلم';
+  document.documentElement.style.setProperty('--paper', g==='f' ? 'var(--paper-f)' : 'var(--paper-m)');
+}
+
+/* ---------------- NUM QUESTIONS ---------------- */
+function setNumQ(n){
+  n = parseInt(n);
+  if(!n || n<1) return;
+  state.numQ = n;
+  $('q5').classList.toggle('on', n===5);
+  $('q10').classList.toggle('on', n===10);
+  state.students.forEach(s=>{
+    while(s.scores.length < n) s.scores.push(null);
+    s.scores.length = n;
+  });
+}
+
+/* ---------------- STUDENT LIST ---------------- */
+function parseNamesBulk(){
+  return ($('namesBulk').value || '')
+    .split('\n')
+    .map(s=>s.trim())
+    .filter(Boolean);
+}
+function useNamesNow(){
+  const names = parseNamesBulk();
+  if(!names.length){
+    rosterStatusMsg('⚠️ اكتبي أسماء الطالبات في المربع أولًا (اسم واحد في كل سطر)', true);
+    return;
+  }
+  state.students = names.map(n=> ({name:n, scores:new Array(state.numQ).fill(null)}));
+  renderScoreTable();
+  goTab('table');
+}
+function addStudentRow(){
+  state.students.push({name:'طالبة '+(state.students.length+1), scores:new Array(state.numQ).fill(null)});
+  renderScoreTable();
+}
+function removeStudentRow(i){
+  state.students.splice(i,1);
+  renderScoreTable();
+}
+
+/* ---------------- SCORE TABLE ---------------- */
+function renderScoreTable(){
+  const t = $('scoreTable');
+  let head = '<thead><tr><th>اسم الطالبة</th>';
+  for(let q=1;q<=state.numQ;q++) head += `<th>س${toArNum(q)}</th>`;
+  head += '<th>المجموع</th><th></th></tr></thead>';
+
+  let body = '<tbody>';
+  state.students.forEach((s,i)=>{
+    body += '<tr>';
+    body += `<td>
+      <div class="rowfill-wrap">
+        <input class="sname" value="${escapeHtml(s.name)}" onchange="updateName(${i}, this.value)">
+        <button type="button" class="rowfill-btn" title="تعبئة كل درجات هذه الطالبة" onclick="toggleRowFill(${i})">⚡</button>
+        <select id="rowfill-${i}" class="rowfill-select" onchange="fillRow(${i}, this.value)">
+          <option value="" selected disabled>-</option>
+          <option value="0">٠</option>
+          <option value="1">١</option>
+          <option value="2">٢</option>
+          <option value="G">غ</option>
+        </select>
+      </div>
+    </td>`;
+    let total = 0, any=false;
+    for(let q=0;q<state.numQ;q++){
+      const v = s.scores[q];
+      if(typeof v === 'number'){ total += v; any = true; }
+      const cls = v===null||v===undefined ? '' : (v==='G' ? 'sG' : 's'+v);
+      body += `<td><select class="${cls}" onchange="updateScore(${i},${q},this)">
+        <option value="" ${v===null||v===undefined?'selected':''}>—</option>
+        <option value="0" ${v===0?'selected':''}>٠</option>
+        <option value="1" ${v===1?'selected':''}>١</option>
+        <option value="2" ${v===2?'selected':''}>٢</option>
+        <option value="G" ${v==='G'?'selected':''}>غ</option>
+      </select></td>`;
+    }
+    body += `<td class="total">${any? toArNum(total): '—'}</td>`;
+    body += `<td><button class="rmrow" onclick="removeStudentRow(${i})" title="حذف">✕</button></td>`;
+    body += '</tr>';
+  });
+  body += '</tbody>';
+  t.innerHTML = head + body;
+}
+function updateName(i,val){ state.students[i].name = val; }
+
+/* quick fill helpers */
+function toggleRowFill(i){
+  document.querySelectorAll('.rowfill-select').forEach(el=>{
+    if(el.id !== 'rowfill-'+i) el.classList.remove('show');
+  });
+  $('rowfill-'+i).classList.toggle('show');
+}
+function fillRow(i, val){
+  if(val==='') return;
+  const v = val==='G' ? 'G' : parseInt(val);
+  state.students[i].scores = new Array(state.numQ).fill(v);
+  renderScoreTable();
+}
+function fillAllTable(){
+  if(!state.students.length){
+    flashFillStatus('⚠️ أضيفي طالبات أولًا من تبويب الإعداد', true);
+    return;
+  }
+  const raw = $('fillAllScore').value;
+  const v = raw==='G' ? 'G' : parseInt(raw);
+  state.students.forEach(s=>{ s.scores = new Array(state.numQ).fill(v); });
+  renderScoreTable();
+  flashFillStatus('✅ تم تعبئة الجدول بالكامل بـ ' + (v==='G' ? 'غ (غائبة)' : toArNum(v)));
+}
+function flashFillStatus(msg, warn){
+  let el = $('fillStatus');
+  if(!el){
+    el = document.createElement('div');
+    el.id = 'fillStatus';
+    el.style.marginTop = '10px';
+    el.style.fontSize = '13px';
+    el.style.fontWeight = '700';
+    $('scoreTable').closest('.card').insertBefore(el, $('scoreTable').closest('.tbl-scroll'));
+  }
+  el.style.color = warn ? 'var(--bad)' : 'var(--good)';
+  el.textContent = msg;
+  setTimeout(()=>{ if(el) el.textContent=''; }, 3000);
+}
+function updateScore(i,q,el){
+  const v = el.value==='' ? null : (el.value==='G' ? 'G' : parseInt(el.value));
+  state.students[i].scores[q] = v;
+  el.className = v===null ? '' : (v==='G' ? 'sG' : 's'+v);
+  renderScoreTable();
+}
+
+/* ---------------- ANALYSIS ---------------- */
+// "tested" = attended at least one question with an actual numeric score (0/1/2).
+// A student whose row is entirely blank or entirely "غ" (absent) is not counted as tested,
+// and "غ" cells are excluded from totals and question averages so they don't drag scores down.
+function computeStats(){
+  const total = state.students.length;
+  const tested = state.students.filter(s=>s.scores.some(v=> typeof v === 'number'));
+  const totals = tested.map(s=> s.scores.reduce((a,v)=> a + (typeof v==='number' ? v : 0), 0));
+  const maxPossible = state.numQ*2;
+  const avg = totals.length ? totals.reduce((a,b)=>a+b,0)/totals.length : 0;
+  const pct = maxPossible ? (avg/maxPossible*100) : 0;
+  const high = totals.length ? Math.max(...totals) : 0;
+  const low = totals.length ? Math.min(...totals) : 0;
+
+  // per-question averages (absent "غ" cells excluded, same as unanswered)
+  const qStats = [];
+  for(let q=0;q<state.numQ;q++){
+    const vals = state.students.map(s=>s.scores[q]).filter(v=> typeof v === 'number');
+    const a = vals.length? vals.reduce((x,y)=>x+y,0)/vals.length : 0;
+    qStats.push({q:q+1, avg:a, pct: a/2*100, n:vals.length});
+  }
+  return {total, testedCount:tested.length, avg, pct, high, low, maxPossible, qStats};
+}
+
+function renderAnalysis(){
+  const s = computeStats();
+  $('statGrid').innerHTML = `
+    <div class="stat"><div class="v">${toArNum(s.total)}</div><div class="l">إجمالي عدد الطالبات</div></div>
+    <div class="stat"><div class="v">${toArNum(s.testedCount)}</div><div class="l">عدد الطالبات المختبَرات</div></div>
+    <div class="stat"><div class="v">${s.avg.toFixed(1)}</div><div class="l">متوسط الدرجات (من ${toArNum(s.maxPossible)})</div></div>
+    <div class="stat"><div class="v">${s.pct.toFixed(0)}٪</div><div class="l">النسبة المئوية للمتوسط</div></div>
+    <div class="stat"><div class="v">${toArNum(s.high)}</div><div class="l">أعلى درجة</div></div>
+    <div class="stat"><div class="v">${toArNum(s.low)}</div><div class="l">أقل درجة</div></div>
+  `;
+
+  const sorted = [...s.qStats].sort((a,b)=> b.avg - a.avg);
+  const hi = sorted[0], lo = sorted[sorted.length-1];
+  const skillOf = q => escapeHtml(state.rankSkillNames[q] || '— لم تُسمَّ بعد —');
+  $('hiLoBody').innerHTML = `
+    <tr>
+      <td class="tag-high">أعلى مهارة</td>
+      <td>${hi? `السؤال ${toArNum(hi.q)} (متوسط ${hi.avg.toFixed(1)})` : '—'}</td>
+      <td>${hi? skillOf(hi.q) : '—'}</td>
+    </tr>
+    <tr>
+      <td class="tag-low">أدنى مهارة</td>
+      <td>${lo? `السؤال ${toArNum(lo.q)} (متوسط ${lo.avg.toFixed(1)})` : '—'}</td>
+      <td>${lo? skillOf(lo.q) : '—'}</td>
+    </tr>`;
+
+  $('rankBody').innerHTML = sorted.map((r,idx)=>`
+    <tr>
+      <td><span class="rank-badge">${toArNum(idx+1)}</span></td>
+      <td>السؤال ${toArNum(r.q)}</td>
+      <td>${r.avg.toFixed(1)}</td>
+      <td>${r.pct.toFixed(0)}٪</td>
+      <td>${skillOf(r.q)}</td>
+    </tr>
+  `).join('');
+
+  renderBarcodePreview();
+}
+
+/* ---------------- BARCODE / NAFES TRAINING QUESTIONS IMAGE ---------------- */
+function handleBarcodeUpload(event){
+  const file = event.target.files && event.target.files[0];
+  if(!file) return;
+  if(!file.type.startsWith('image/')){
+    barcodeStatusMsg('⚠️ الرجاء اختيار ملف صورة صالح', true);
+    return;
+  }
+  if(file.size > 3*1024*1024){
+    barcodeStatusMsg('⚠️ حجم الصورة كبير جدًا (الحد الأقصى ٣ ميغابايت)، اختاري صورة أصغر', true);
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = e=>{
+    state.barcodeImage = e.target.result;
+    renderBarcodePreview();
+    barcodeStatusMsg('✅ تم إدراج الصورة، لا تنسي الضغط على "حفظ"');
+  };
+  reader.onerror = ()=>{
+    barcodeStatusMsg('⚠️ تعذّرت قراءة الصورة، حاولي مرة أخرى', true);
+  };
+  reader.readAsDataURL(file);
+}
+function removeBarcodeImage(){
+  state.barcodeImage = '';
+  $('barcodeFileInput').value = '';
+  renderBarcodePreview();
+  barcodeStatusMsg('🗑️ تم حذف الصورة');
+}
+function renderBarcodePreview(){
+  const wrap = $('barcodePreviewWrap');
+  const img = $('barcodePreviewImg');
+  const rm = $('barcodeRemoveBtn');
+  if(!wrap || !img || !rm) return;
+  if(state.barcodeImage){
+    img.src = state.barcodeImage;
+    wrap.style.display = 'block';
+    rm.style.display = 'inline-flex';
+  }else{
+    img.src = '';
+    wrap.style.display = 'none';
+    rm.style.display = 'none';
+  }
+}
+function barcodeStatusMsg(msg, warn){
+  const el = $('barcodeStatus');
+  if(!el) return;
+  el.style.color = warn ? 'var(--bad)' : 'var(--good)';
+  el.textContent = msg;
+  setTimeout(()=>{ if(el) el.textContent=''; }, 3500);
+}
+
+function renderSkillsTable(){
+  const tbody = $('skillsBody');
+  let rows = '';
+  for(let q=1;q<=state.numQ;q++){
+    rows += `
+    <tr>
+      <td style="text-align:right;font-weight:700;">السؤال ${toArNum(q)}</td>
+      <td><div class="voice-field">
+        <input class="skillname" id="rankSkill-${q}" placeholder="اكتبي اسم المهارة" value="${escapeHtml(state.rankSkillNames[q]||'')}" onchange="state.rankSkillNames[${q}]=this.value">
+        <button type="button" class="mic-btn" onclick="voiceFill(this)" title="إدخال صوتي">🎤</button>
+      </div></td>
+    </tr>`;
+  }
+  tbody.innerHTML = rows;
+}
+
+/* ---------------- PRINT REPORT ---------------- */
+function buildReportHTML(){
+  const s = computeStats();
+  const sorted = [...s.qStats].sort((a,b)=> b.avg - a.avg);
+  const hi = sorted[0], lo = sorted[sorted.length-1];
+  const genderWord = state.gender==='f' ? 'المعلمة' : 'المعلم';
+  const signWord = state.gender==='f' ? 'توقيع المعلمة' : 'توقيع المعلم';
+  const today = new Date().toLocaleDateString('ar-SA-u-nu-latn');
+
+  let coverPage = `
+  <div class="rpt-page rpt-cover">
+    <div class="seal-lg">نافس</div>
+    <h1>تحليل درجات نافس</h1>
+    <div class="line"></div>
+    <div class="subject">مادة: ${escapeHtml(state.subject||'—')}</div>
+    <div class="rpt-info">
+      <div class="k">${genderWord}</div><div class="v">${escapeHtml(state.teacherName||'—')}</div>
+      <div class="k">الصف</div><div class="v">${escapeHtml(state.className||'—')}</div>
+      <div class="k">الأسبوع / الفترة</div><div class="v">${escapeHtml(state.week||'—')}</div>
+      <div class="k">التاريخ</div><div class="v">${today}</div>
+      <div class="k">عدد الأسئلة</div><div class="v">${toArNum(state.numQ)}</div>
+    </div>
+  </div>`;
+
+  let tableRows = state.students.map(st=>{
+    const total = st.scores.reduce((a,v)=> a + (typeof v==='number' ? v : 0), 0);
+    const any = st.scores.some(v=> typeof v === 'number');
+    let cells = st.scores.map(v=> `<td>${v===null||v===undefined?'—': (v==='G'?'غ':toArNum(v))}</td>`).join('');
+    return `<tr><td style="text-align:right;font-weight:600;">${escapeHtml(st.name)}</td>${cells}<td style="font-weight:800;background:var(--gold-light);">${any?toArNum(total):'—'}</td></tr>`;
+  }).join('');
+  let qHeads = '';
+  for(let q=1;q<=state.numQ;q++) qHeads += `<th>س${toArNum(q)}</th>`;
+
+  let tablePage = `
+  <div class="rpt-page">
+    <div class="rpt-h">جدول درجات الطالبات — ${escapeHtml(state.subject||'')} / ${escapeHtml(state.className||'')}</div>
+    <table class="simple" style="font-size:12.5px;">
+      <thead><tr><th style="text-align:right;">اسم الطالبة</th>${qHeads}<th>المجموع</th></tr></thead>
+      <tbody>${tableRows || '<tr><td colspan="'+(state.numQ+2)+'">لا توجد بيانات</td></tr>'}</tbody>
+    </table>
+  </div>`;
+
+  let rankRows = sorted.map((r,idx)=>`
+    <tr><td>${toArNum(idx+1)}</td><td>السؤال ${toArNum(r.q)}</td><td>${r.avg.toFixed(1)}</td><td>${r.pct.toFixed(0)}٪</td>
+    <td>${escapeHtml(state.rankSkillNames[r.q]||'')}</td></tr>`).join('');
+
+  let analysisPage = `
+  <div class="rpt-page">
+    <div class="rpt-h">ملخص النتائج</div>
+    <div class="stat-grid" style="margin-bottom:26px;">
+      <div class="stat"><div class="v">${toArNum(s.total)}</div><div class="l">إجمالي الطالبات</div></div>
+      <div class="stat"><div class="v">${toArNum(s.testedCount)}</div><div class="l">الطالبات المختبَرات</div></div>
+      <div class="stat"><div class="v">${s.avg.toFixed(1)}</div><div class="l">متوسط الدرجات</div></div>
+      <div class="stat"><div class="v">${s.pct.toFixed(0)}٪</div><div class="l">النسبة المئوية</div></div>
+      <div class="stat"><div class="v">${toArNum(s.high)}</div><div class="l">أعلى درجة</div></div>
+      <div class="stat"><div class="v">${toArNum(s.low)}</div><div class="l">أقل درجة</div></div>
+    </div>
+
+    <div class="rpt-h">أعلى وأدنى مهارة</div>
+    <table class="simple" style="margin-bottom:26px;">
+      <thead><tr><th>المستوى</th><th>السؤال والمتوسط</th><th>اسم المهارة</th></tr></thead>
+      <tbody>
+        <tr><td class="tag-high">أعلى مهارة</td><td>${hi?`السؤال ${toArNum(hi.q)} (${hi.avg.toFixed(1)})`:'—'}</td><td>${escapeHtml((hi&&state.rankSkillNames[hi.q])||'.......................')}</td></tr>
+        <tr><td class="tag-low">أدنى مهارة</td><td>${lo?`السؤال ${toArNum(lo.q)} (${lo.avg.toFixed(1)})`:'—'}</td><td>${escapeHtml((lo&&state.rankSkillNames[lo.q])||'.......................')}</td></tr>
+      </tbody>
+    </table>
+
+    <div class="rpt-h">ترتيب المهارات من الأعلى إلى الأدنى</div>
+    <table class="simple">
+      <thead><tr><th>الترتيب</th><th>السؤال</th><th>المتوسط</th><th>النسبة</th><th>اسم المهارة</th></tr></thead>
+      <tbody>${rankRows}</tbody>
+    </table>
+
+    <div class="rpt-h" style="margin-top:26px;">أسئلة نافس (التدريب)</div>
+    <table class="simple">
+      <tbody>
+        <tr>
+          <td style="width:38%;font-weight:700;">أسئلة نافس (التدريب)</td>
+          <td>${state.barcodeImage ? `<img src="${state.barcodeImage}" style="max-width:140px;max-height:140px;border:1px solid var(--line);border-radius:8px;padding:3px;background:#fff;">` : '<span class="muted">لم يتم إدراج باركود</span>'}</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="rpt-signblock">
+      <div class="inner">
+        <div class="row"><span class="k">${genderWord}</span><span class="v">${escapeHtml(state.teacherName||'—')}</span></div>
+        <div class="row"><span class="k">${signWord}</span><span class="v">.......................</span></div>
+        <div class="row"><span class="k">التاريخ</span><span class="v">${today}</span></div>
+      </div>
+    </div>
+  </div>`;
+
+  return coverPage + tablePage + analysisPage;
+}
+
+function previewReport(){
+  const html = buildReportHTML();
+  const pw = $('previewWrap');
+  pw.innerHTML = html;
+  pw.classList.add('show');
+  pw.scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+function printReport(){
+  $('reportArea').innerHTML = buildReportHTML();
+  window.print();
+}
+
+/* ---------------- VOICE INPUT FOR SKILL NAMES ---------------- */
+function voiceFill(btn){
+  const input = btn.previousElementSibling;
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){
+    input.placeholder = 'الإدخال الصوتي غير مدعوم في هذا المتصفح، اكتبي المهارة يدويًا';
+    return;
+  }
+  if(btn.classList.contains('listening')) return; // already listening
+  const rec = new SR();
+  rec.lang = 'ar-SA';
+  rec.interimResults = false;
+  rec.maxAlternatives = 1;
+
+  btn.classList.add('listening');
+  btn.textContent = '⏺';
+
+  rec.onresult = (e)=>{
+    const transcript = e.results[0][0].transcript;
+    input.value = transcript.trim();
+    input.dispatchEvent(new Event('change'));
+  };
+  rec.onerror = ()=>{
+    input.placeholder = 'تعذّر التقاط الصوت، حاولي مرة أخرى';
+  };
+  rec.onend = ()=>{
+    btn.classList.remove('listening');
+    btn.textContent = '🎤';
+  };
+  try{ rec.start(); }catch(e){
+    btn.classList.remove('listening');
+    btn.textContent = '🎤';
+  }
+}
+
+/* ---------------- STORAGE (with automatic retry on transient errors) ---------------- */
+function wait(ms){ return new Promise(res=>setTimeout(res, ms)); }
+
+async function storageSet(key, value, shared, retries){
+  retries = retries===undefined ? 2 : retries;
+  let lastErr;
+  for(let i=0;i<=retries;i++){
+    try{
+      const result = await storageSet(key, value, shared);
+      if(result) return result;
+      lastErr = new Error('empty-result');
+    }catch(e){ lastErr = e; }
+    if(i<retries) await wait(400*(i+1));
+  }
+  throw lastErr;
+}
+async function storageGet(key, shared, retries){
+  retries = retries===undefined ? 2 : retries;
+  let lastErr;
+  for(let i=0;i<=retries;i++){
+    try{
+      return await storageGet(key, shared);
+    }catch(e){ lastErr = e; }
+    if(i<retries) await wait(400*(i+1));
+  }
+  throw lastErr;
+}
+async function storageList(prefix, shared, retries){
+  retries = retries===undefined ? 2 : retries;
+  let lastErr;
+  for(let i=0;i<=retries;i++){
+    try{
+      return await storageList(prefix, shared);
+    }catch(e){ lastErr = e; }
+    if(i<retries) await wait(400*(i+1));
+  }
+  throw lastErr;
+}
+async function storageDelete(key, shared, retries){
+  retries = retries===undefined ? 2 : retries;
+  let lastErr;
+  for(let i=0;i<=retries;i++){
+    try{
+      return await storageDelete(key, shared);
+    }catch(e){ lastErr = e; }
+    if(i<retries) await wait(400*(i+1));
+  }
+  throw lastErr;
+}
+async function saveData(){
+  try{
+    if(!window.storage) throw new Error('storage-not-ready');
+    const result = await storageSet('nafes-analysis-data', JSON.stringify(state), false);
+    if(!result) throw new Error('save-returned-empty');
+    const msg = '✅ تم الحفظ بنجاح';
+    $('saveStatus').textContent = msg;
+    $('saveStatus2').textContent = msg;
+    setTimeout(()=>{ $('saveStatus').textContent=''; $('saveStatus2').textContent=''; }, 2500);
+  }catch(e){
+    console.error('save error:', e);
+    const msg = '⚠️ تعذر الحفظ، جرّبي الضغط على "حفظ" مرة أخرى بعد قليل';
+    $('saveStatus').textContent = msg;
+    $('saveStatus2').textContent = msg;
+  }
+}
+async function loadData(){
+  try{
+    if(!window.storage) throw new Error('storage-not-ready');
+    const r = await storageGet('nafes-analysis-data', false);
+    if(r && r.value){
+      const loaded = JSON.parse(r.value);
+      state = Object.assign(state, loaded);
+      // reflect UI
+      $('teacherName').value = state.teacherName||'';
+      $('subject').value = state.subject||'';
+      $('className').value = state.className||'';
+      $('week').value = state.week||'';
+      setGender(state.gender||'f');
+      $('q5').classList.toggle('on', state.numQ===5);
+      $('q10').classList.toggle('on', state.numQ===10);
+      if(state.students && state.students.length){
+        $('namesBulk').value = state.students.map(s=>s.name).join('\n');
+      }
+      renderBarcodePreview();
+    }
+  }catch(e){ /* لا توجد بيانات محفوظة سابقًا - وهذا طبيعي عند أول استخدام */ }
+  refreshRosterList();
+}
+
+/* ---------------- ROSTERS (SAVED CLASSES) ---------------- */
+function rosterStatusMsg(msg, warn){
+  const el = $('rosterStatus');
+  el.style.color = warn ? 'var(--bad)' : 'var(--good)';
+  el.textContent = msg;
+  setTimeout(()=>{ if(el) el.textContent=''; }, 3500);
+}
+
+async function refreshRosterList(){
+  const sel = $('rosterSelect');
+  if(!sel) return;
+  const currentVal = sel.value;
+  sel.innerHTML = '<option value="">— اختاري فصلاً —</option>';
+  try{
+    if(!window.storage) return;
+    const r = await storageList('roster:', false);
+    if(r && r.keys && r.keys.length){
+      r.keys.sort().forEach(k=>{
+        const name = decodeURIComponent(k.replace('roster:',''));
+        const opt = document.createElement('option');
+        opt.value = k;
+        opt.textContent = name;
+        sel.appendChild(opt);
+      });
+      sel.value = currentVal || '';
+    }
+  }catch(e){
+    /* لا توجد فصول محفوظة بعد، أو تعذّر جلب القائمة مؤقتًا — هذا طبيعي عند أول استخدام ولا يُعرض كخطأ */
+  }
+}
+
+async function saveRosterFromTextarea(){
+  const name = $('rosterName').value.trim();
+  const names = parseNamesBulk();
+  if(!name){ rosterStatusMsg('⚠️ اكتبي اسمًا للفصل في الحقل أولًا', true); return; }
+  if(!names.length){ rosterStatusMsg('⚠️ اكتبي أسماء الطالبات في المربع أولًا (اسم واحد في كل سطر)', true); return; }
+  try{
+    if(!window.storage) throw new Error('storage-not-ready');
+    const key = 'roster:' + encodeURIComponent(name);
+    const result = await storageSet(key, JSON.stringify({students: names}), false);
+    if(!result) throw new Error('save-returned-empty');
+    rosterStatusMsg('✅ تم حفظ فصل "'+name+'" بعدد '+toArNum(names.length)+' طالبة — يظهر الآن في القائمة أعلاه');
+    refreshRosterList();
+  }catch(e){
+    console.error('roster save error:', e);
+    rosterStatusMsg('⚠️ تعذر حفظ الفصل، حاولي مرة أخرى', true);
+  }
+}
+
+async function loadRosterToTextarea(key){
+  if(!key) return;
+  try{
+    if(!window.storage) throw new Error('storage-not-ready');
+    const r = await storageGet(key, false);
+    if(r && r.value){
+      const data = JSON.parse(r.value);
+      const names = data.students || [];
+      $('namesBulk').value = names.join('\n');
+      const sel = $('rosterSelect');
+      $('rosterName').value = sel.options[sel.selectedIndex].textContent;
+      // تحميل مباشر لجدول الدرجات جاهزًا للتعبئة
+      state.students = names.map(n=> ({name:n, scores:new Array(state.numQ).fill(null)}));
+      renderScoreTable();
+      rosterStatusMsg('✅ تم تحميل '+toArNum(names.length)+' طالبة — عبّي الدرجات من تبويب "جدول الدرجات"');
+    }
+  }catch(e){
+    console.error('roster load error:', e);
+    rosterStatusMsg('⚠️ تعذر تحميل الفصل', true);
+  }
+}
+
+async function deleteSelectedRoster(){
+  const sel = $('rosterSelect');
+  const key = sel.value;
+  if(!key){ rosterStatusMsg('⚠️ اختاري فصلاً لحذفه أولًا', true); return; }
+  const name = sel.options[sel.selectedIndex].textContent;
+  try{
+    if(!window.storage) throw new Error('storage-not-ready');
+    await storageDelete(key, false);
+    rosterStatusMsg('🗑️ تم حذف فصل "'+name+'"');
+    refreshRosterList();
+  }catch(e){
+    console.error('roster delete error:', e);
+    rosterStatusMsg('⚠️ تعذر حذف الفصل', true);
+  }
+}
+
+/* ---------------- FIELD BINDINGS ---------------- */
+['teacherName','subject','className','week'].forEach(id=>{
+  $(id).addEventListener('input', e=> state[id]=e.target.value);
+});
+
+/* ---------------- HELPERS ---------------- */
+function toArNum(n){
+  const map = {'0':'٠','1':'١','2':'٢','3':'٣','4':'٤','5':'٥','6':'٦','7':'٧','8':'٨','9':'٩'};
+  return String(n).split('').map(c=> map[c]!==undefined ? map[c] : c).join('');
+}
+function escapeHtml(str){
+  return String(str).replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+/* ---------------- HISTORY (السجلات) ---------------- */
+async function saveToHistory(){
+  try{
+    if(!window.storage) throw new Error('storage-not-ready');
+    const s = computeStats();
+    const rec = {
+      timestamp: Date.now(),
+      teacherName: state.teacherName,
+      gender: state.gender,
+      subject: state.subject,
+      className: state.className,
+      week: state.week,
+      numQ: state.numQ,
+      total: s.total,
+      testedCount: s.testedCount,
+      avg: s.avg,
+      pct: s.pct,
+      state: state
+    };
+    const key = 'history:' + rec.timestamp;
+    const result = await storageSet(key, JSON.stringify(rec), false);
+    if(!result) throw new Error('save-returned-empty');
+    $('historySaveStatus').style.color = 'var(--good)';
+    $('historySaveStatus').textContent = '✅ تم حفظ نسخة في السجلات';
+  }catch(e){
+    console.error('history save error:', e);
+    $('historySaveStatus').style.color = 'var(--bad)';
+    $('historySaveStatus').textContent = '⚠️ تعذر الحفظ في السجلات، حاولي مرة أخرى';
+  }
+  setTimeout(()=>{ const el=$('historySaveStatus'); if(el) el.textContent=''; }, 3500);
+}
+
+function openHistoryModal(){
+  $('historyModal').style.display = 'flex';
+  loadHistoryList();
+}
+function closeHistoryModal(){
+  $('historyModal').style.display = 'none';
+}
+
+async function loadHistoryList(){
+  const listEl = $('historyList');
+  listEl.innerHTML = '<div class="muted">جارٍ التحميل...</div>';
+  try{
+    if(!window.storage){ listEl.innerHTML = '<div class="muted">نظام التخزين غير جاهز، حاولي بعد قليل.</div>'; return; }
+    const r = await storageList('history:', false);
+    if(!r || !r.keys || !r.keys.length){
+      listEl.innerHTML = '<div class="muted">لا توجد سجلات محفوظة بعد. من تبويب "٥. التقرير والطباعة" اضغطي "حفظ نسخة في السجلات".</div>';
+      return;
+    }
+    const keys = r.keys.slice().sort().reverse(); // الأحدث أولاً
+    const records = await Promise.all(keys.map(async k=>{
+      try{
+        const res = await storageGet(k, false);
+        return (res && res.value) ? {key:k, data: JSON.parse(res.value)} : null;
+      }catch(e){ return null; }
+    }));
+    const valid = records.filter(Boolean);
+    if(!valid.length){
+      listEl.innerHTML = '<div class="muted">لا توجد سجلات محفوظة بعد.</div>';
+      return;
+    }
+    listEl.innerHTML = valid.map(({key,data})=>{
+      const d = new Date(data.timestamp);
+      const dateStr = d.toLocaleDateString('ar-SA-u-nu-latn');
+      const timeStr = d.toLocaleTimeString('ar-SA-u-nu-latn',{hour:'2-digit',minute:'2-digit'});
+      return `
+      <div class="history-item">
+        <div class="hi-main">
+          <div class="hi-title">${escapeHtml(data.subject||'بدون مادة')} — ${escapeHtml(data.className||'—')}</div>
+          <div class="hi-sub muted">${escapeHtml(data.week||'')} · ${dateStr} ${timeStr}</div>
+          <div class="hi-stats">${toArNum(data.total||0)} طالبة · ${toArNum(data.testedCount||0)} مختبَرة · متوسط ${(data.avg||0).toFixed(1)} (${(data.pct||0).toFixed(0)}٪)</div>
+        </div>
+        <div class="hi-actions">
+          <button class="btn sm ghost" onclick="openHistoryRecord('${key}')">📂 فتح</button>
+          <button class="btn sm danger" onclick="deleteHistoryRecord('${key}')">🗑️ حذف</button>
+        </div>
+      </div>`;
+    }).join('');
+  }catch(e){
+    console.error('history list error:', e);
+    listEl.innerHTML = '<div class="muted">تعذر تحميل السجلات حاليًا.</div>';
+  }
+}
+
+async function openHistoryRecord(key){
+  try{
+    if(!window.storage) throw new Error('storage-not-ready');
+    const res = await storageGet(key, false);
+    if(res && res.value){
+      const data = JSON.parse(res.value);
+      if(data.state){
+        state = Object.assign(state, data.state);
+        $('teacherName').value = state.teacherName||'';
+        $('subject').value = state.subject||'';
+        $('className').value = state.className||'';
+        $('week').value = state.week||'';
+        setGender(state.gender||'f');
+        $('q5').classList.toggle('on', state.numQ===5);
+        $('q10').classList.toggle('on', state.numQ===10);
+        if(state.students && state.students.length){
+          $('namesBulk').value = state.students.map(s=>s.name).join('\n');
+        }
+        renderBarcodePreview();
+        closeHistoryModal();
+        goTab('table');
+      }
+    }
+  }catch(e){
+    console.error('history open error:', e);
+  }
+}
+
+async function deleteHistoryRecord(key){
+  try{
+    if(!window.storage) throw new Error('storage-not-ready');
+    await storageDelete(key, false);
+    loadHistoryList();
+  }catch(e){
+    console.error('history delete error:', e);
+  }
+}
+
+/* ---------------- INIT ---------------- */
+setGender(state.gender);
+loadData();
+</script>
+</body>
+</html>
